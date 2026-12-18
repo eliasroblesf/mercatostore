@@ -6,6 +6,7 @@ import { ItemFormModal } from './components/ItemFormModal';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { SellerDashboard } from './components/SellerDashboard';
 import { Storefront } from './components/Storefront';
+import { WhatsAppQuestionModal } from './components/WhatsAppQuestionModal';
 import { useStore } from './hooks/useStore';
 import { Product, ProductCategory } from './types/store';
 
@@ -22,6 +23,7 @@ export default function App() {
   const [adminUnlocked, setAdminUnlocked] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<'all' | ProductCategory>('all');
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
+  const [whatsappProductId, setWhatsappProductId] = useState<string | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
 
   // Dashboard modals
@@ -55,6 +57,10 @@ export default function App() {
 
   const selectedProduct = selectedProductId
     ? store.products.find((p) => p.id === selectedProductId) || null
+    : null;
+
+  const whatsappProduct = whatsappProductId
+    ? store.products.find((p) => p.id === whatsappProductId) || null
     : null;
 
   const fbModalProduct =
@@ -111,6 +117,7 @@ export default function App() {
           lang={store.lang}
           cartIds={store.cartIds}
           onSelectProduct={(product) => setSelectedProductId(product.id)}
+          onAskWhatsApp={(product) => setWhatsappProductId(product.id)}
           onAddToCart={store.addToCart}
           onOpenCart={() => setCartOpen(true)}
           onOpenDashboard={() => {
@@ -156,8 +163,18 @@ export default function App() {
         lang={store.lang}
         inBag={selectedProduct ? store.cartIds.includes(selectedProduct.id) : false}
         onClose={() => setSelectedProductId(null)}
+        onAskWhatsApp={(product) => setWhatsappProductId(product.id)}
         onAddToCart={store.addToCart}
         onOpenCart={() => setCartOpen(true)}
+      />
+
+      {/* Contextual WhatsApp Question Modal */}
+      <WhatsAppQuestionModal
+        product={whatsappProduct}
+        categories={store.categories}
+        settings={store.settings}
+        lang={store.lang}
+        onClose={() => setWhatsappProductId(null)}
       />
 
       {/* Shopping Bag & Reservation Drawer */}

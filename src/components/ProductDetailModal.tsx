@@ -4,7 +4,6 @@ import { getTranslations } from '../i18n/translations';
 import { CategoryItem, Language, Product, StoreSettings } from '../types/store';
 import {
   buildItemShareUrl,
-  buildWhatsAppUrl,
   copyTextToClipboard,
   formatCurrency,
   getCategoryLabel,
@@ -20,6 +19,7 @@ interface ProductDetailModalProps {
   lang: Language;
   inBag: boolean;
   onClose: () => void;
+  onAskWhatsApp: (product: Product) => void;
   onAddToCart: (productId: string) => void;
   onOpenCart: () => void;
 }
@@ -31,6 +31,7 @@ export function ProductDetailModal({
   lang,
   inBag,
   onClose,
+  onAskWhatsApp,
   onAddToCart,
   onOpenCart,
 }: ProductDetailModalProps) {
@@ -62,12 +63,6 @@ export function ProductDetailModal({
   const isReserved = product.status === 'reserved';
 
   const shareUrl = buildItemShareUrl(product.id);
-  const whatsappUrl = buildWhatsAppUrl(
-    settings.whatsappPhone,
-    lang === 'es'
-      ? `Hola ${settings.sellerName}, me interesa "${title}" (${formatCurrency(product.price, settings.currency, lang)}). ${shareUrl}`
-      : `Hi ${settings.sellerName}, I'm interested in "${title}" (${formatCurrency(product.price, settings.currency, lang)}). ${shareUrl}`
-  );
 
   const handleCopyLink = async () => {
     const ok = await copyTextToClipboard(shareUrl);
@@ -149,20 +144,31 @@ export function ProductDetailModal({
 
               <h2 className="font-display text-2xl leading-tight text-[#111111] mb-4">{title}</h2>
 
-              {/* Price Block */}
-              <div className="flex items-baseline gap-3 mb-5">
-                <span
-                  className={`font-mono-num text-2xl font-medium ${
-                    isSold ? 'text-neutral-400 line-through' : 'text-[#111111]'
-                  }`}
-                >
-                  {formatCurrency(product.price, settings.currency, lang)}
-                </span>
-                {product.originalPrice && product.originalPrice > product.price && !isSold && (
-                  <span className="font-mono-num text-sm text-neutral-400 line-through">
-                    {formatCurrency(product.originalPrice, settings.currency, lang)}
+              {/* Price + WhatsApp Inquiry Block */}
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div className="flex items-baseline gap-3">
+                  <span
+                    className={`font-mono-num text-2xl font-medium ${
+                      isSold ? 'text-neutral-400 line-through' : 'text-[#111111]'
+                    }`}
+                  >
+                    {formatCurrency(product.price, settings.currency, lang)}
                   </span>
-                )}
+                  {product.originalPrice && product.originalPrice > product.price && !isSold && (
+                    <span className="font-mono-num text-sm text-neutral-400 line-through">
+                      {formatCurrency(product.originalPrice, settings.currency, lang)}
+                    </span>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => onAskWhatsApp(product)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#15803D] bg-[#F0FDF4] border border-emerald-200 rounded-md hover:bg-[#15803D] hover:text-white hover:border-[#15803D] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{t.catalog.askWhatsappShort}</span>
+                </button>
               </div>
 
               {/* Availability Statement */}
@@ -218,15 +224,14 @@ export function ProductDetailModal({
               )}
 
               <div className="grid grid-cols-2 gap-2.5">
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-medium text-[#111111] bg-white border border-neutral-300 rounded-lg hover:border-[#111111] transition-colors whitespace-nowrap"
+                <button
+                  type="button"
+                  onClick={() => onAskWhatsApp(product)}
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-medium text-[#111111] bg-white border border-neutral-300 rounded-lg hover:border-[#111111] transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{t.pdp.askWhatsapp}</span>
-                </a>
+                </button>
                 <button
                   type="button"
                   onClick={handleCopyLink}

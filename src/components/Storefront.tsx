@@ -21,6 +21,7 @@ interface StorefrontProps {
   lang: Language;
   cartIds: string[];
   onSelectProduct: (product: Product) => void;
+  onAskWhatsApp: (product: Product) => void;
   onAddToCart: (productId: string) => void;
   onOpenCart: () => void;
   onOpenDashboard: () => void;
@@ -35,6 +36,7 @@ export function Storefront({
   lang,
   cartIds,
   onSelectProduct,
+  onAskWhatsApp,
   onAddToCart,
   onOpenCart,
   onOpenDashboard,
@@ -351,21 +353,34 @@ export function Storefront({
                   {/* Short excerpt */}
                   <p className="text-sm text-neutral-500 line-clamp-2 mb-4 flex-1">{desc}</p>
 
-                  {/* Price & Action Footer */}
-                  <div className="flex items-center justify-between gap-3 pt-3 border-t border-neutral-200/80">
-                    <div className="flex items-baseline gap-2">
-                      <span
-                        className={`font-mono-num text-[15px] font-medium ${
-                          isSold ? 'text-neutral-400 line-through' : 'text-[#111111]'
-                        }`}
-                      >
-                        {formatCurrency(product.price, settings.currency, lang)}
-                      </span>
-                      {product.originalPrice && product.originalPrice > product.price && !isSold && (
-                        <span className="font-mono-num text-xs text-neutral-400 line-through">
-                          {formatCurrency(product.originalPrice, settings.currency, lang)}
+                  {/* Price + WhatsApp Inquiry & Action Footer */}
+                  <div className="flex items-center justify-between gap-2 pt-3 border-t border-neutral-200/80">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="flex items-baseline gap-1.5 min-w-0">
+                        <span
+                          className={`font-mono-num text-[15px] font-medium whitespace-nowrap ${
+                            isSold ? 'text-neutral-400 line-through' : 'text-[#111111]'
+                          }`}
+                        >
+                          {formatCurrency(product.price, settings.currency, lang)}
                         </span>
-                      )}
+                        {product.originalPrice && product.originalPrice > product.price && !isSold && (
+                          <span className="font-mono-num text-xs text-neutral-400 line-through hidden xl:inline whitespace-nowrap">
+                            {formatCurrency(product.originalPrice, settings.currency, lang)}
+                          </span>
+                        )}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => onAskWhatsApp(product)}
+                        title={t.catalog.askWhatsappTitle}
+                        aria-label={`${t.catalog.askWhatsappTitle}: ${title}`}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#15803D] bg-[#F0FDF4] border border-emerald-200 rounded-md hover:bg-[#15803D] hover:text-white hover:border-[#15803D] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span>{t.catalog.askWhatsappShort}</span>
+                      </button>
                     </div>
 
                     {isSold ? (
