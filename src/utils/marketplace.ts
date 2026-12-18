@@ -70,16 +70,36 @@ export function getLocalizedDescription(product: Product, lang: Language): strin
   return product.descriptionEn.trim() || product.descriptionEs.trim();
 }
 
+export function getCurrencySymbol(currency: CurrencyCode): string {
+  switch (currency) {
+    case 'CRC':
+      return '₡';
+    case 'EUR':
+      return '€';
+    default:
+      return '$';
+  }
+}
+
 export function formatCurrency(amount: number, currency: CurrencyCode, lang: Language): string {
+  const digits = new Intl.NumberFormat('en-US', {
+    maximumFractionDigits: amount % 1 === 0 ? 0 : 2,
+  }).format(amount);
+
+  if (currency === 'CRC') {
+    return `₡${digits}`;
+  }
+
   const locale = lang === 'es' ? 'es-CR' : 'en-US';
   try {
     return new Intl.NumberFormat(locale, {
       style: 'currency',
       currency,
+      currencyDisplay: 'narrowSymbol',
       maximumFractionDigits: amount % 1 === 0 ? 0 : 2,
     }).format(amount);
   } catch {
-    return `${currency} ${amount.toFixed(0)}`;
+    return `${getCurrencySymbol(currency)}${digits}`;
   }
 }
 

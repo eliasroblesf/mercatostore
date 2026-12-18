@@ -53,15 +53,42 @@ function loadInitialSettings(): StoreSettings {
   if (!migrated.sellerPin || !migrated.sellerPin.trim()) {
     migrated.sellerPin = DEFAULT_SETTINGS.sellerPin;
   }
+  const currencyMigrated = readStorage<boolean>('mercato_crc_migrated_v1', false);
+  if (!currencyMigrated && migrated.currency === 'USD') {
+    migrated.currency = 'CRC';
+    try {
+      localStorage.setItem('mercato_crc_migrated_v1', 'true');
+    } catch {
+      // ignore
+    }
+  }
   return migrated;
 }
+
+const LEGACY_SEED_USD_PRICES: Record<string, { price: number; originalPrice?: number }> = {
+  'item-camera-xpro3': { price: 1450, originalPrice: 1899 },
+  'item-walnut-lounge-chair': { price: 890, originalPrice: 1290 },
+  'item-studio-headphones': { price: 265, originalPrice: 399 },
+  'item-walnut-turntable': { price: 420, originalPrice: 580 },
+  'item-espresso-machine': { price: 540, originalPrice: 749 },
+  'item-swiss-archival-print': { price: 165, originalPrice: 220 },
+};
 
 function loadInitialProducts(): Product[] {
   const saved = readStorage<Product[] | null>(STORAGE_KEYS.products, null);
   if (!saved) return INITIAL_PRODUCTS;
-  return saved.map((item) =>
-    item.location === 'Austin, TX' ? { ...item, location: DEFAULT_SETTINGS.city } : item
-  );
+  return saved.map((item) => {
+    let next =
+      item.location === 'Austin, TX' ? { ...item, location: DEFAULT_SETTINGS.city } : item;
+    const legacyPrice = LEGACY_SEED_USD_PRICES[next.id];
+    if (legacyPrice && next.price === legacyPrice.price) {
+      const freshSeed = INITIAL_PRODUCTS.find((p) => p.id === next.id);
+      if (freshSeed) {
+        next = { ...next, price: freshSeed.price, originalPrice: freshSeed.originalPrice };
+      }
+    }
+    return next;
+  });
 }
 
 function loadInitialCategories(): CategoryItem[] {

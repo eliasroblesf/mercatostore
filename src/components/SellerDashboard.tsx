@@ -69,7 +69,7 @@ interface SellerDashboardProps {
 
 type DashboardTab = 'inventory' | 'categories' | 'marketplace' | 'orders' | 'settings';
 
-const CURRENCIES: CurrencyCode[] = ['USD', 'CRC', 'MXN', 'EUR', 'COP', 'ARS'];
+const CURRENCIES: CurrencyCode[] = ['CRC', 'USD', 'MXN', 'EUR', 'COP', 'ARS'];
 
 export function SellerDashboard({
   products,

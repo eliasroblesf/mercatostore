@@ -10,7 +10,12 @@ import {
   ProductCategory,
   StoreSettings,
 } from '../types/store';
-import { compressImageFile, getCategoryLabel, getFbCategoryName } from '../utils/marketplace';
+import {
+  compressImageFile,
+  getCategoryLabel,
+  getCurrencySymbol,
+  getFbCategoryName,
+} from '../utils/marketplace';
 import { ProductMedia } from './ProductMedia';
 
 interface ItemFormModalProps {
@@ -426,7 +431,7 @@ export function ItemFormModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-neutral-200">
             <div>
               <label className="block text-xs font-medium text-neutral-700 mb-1">
-                {t.itemForm.priceLabel} ({settings.currency}) *
+                {t.itemForm.priceLabel} ({getCurrencySymbol(settings.currency)}) *
               </label>
               <input
                 type="number"
@@ -435,14 +440,14 @@ export function ItemFormModal({
                 required
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
-                placeholder="250"
+                placeholder={settings.currency === 'CRC' ? '45000' : '250'}
                 className="w-full px-3.5 py-2 text-sm font-mono-num bg-white border border-neutral-300 rounded-lg focus:border-[#1D4ED8] focus:outline-none"
               />
             </div>
 
             <div>
               <label className="block text-xs font-medium text-neutral-700 mb-1">
-                {t.itemForm.originalPriceLabel} ({settings.currency})
+                {t.itemForm.originalPriceLabel} ({getCurrencySymbol(settings.currency)})
               </label>
               <input
                 type="number"
@@ -450,7 +455,7 @@ export function ItemFormModal({
                 step="any"
                 value={originalPrice}
                 onChange={(e) => setOriginalPrice(e.target.value)}
-                placeholder="399"
+                placeholder={settings.currency === 'CRC' ? '65000' : '399'}
                 className="w-full px-3.5 py-2 text-sm font-mono-num bg-white border border-neutral-300 rounded-lg focus:border-[#1D4ED8] focus:outline-none"
               />
             </div>
